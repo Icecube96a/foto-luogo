@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1774826336069,
+    "sessionId": "87d0b990-1609-4b8f-aefe-b21c98ef9353",
+    "imageHash": null,
+    "verdict": "correct",
+    "correctedPlace": null,
+    "topCandidate": {
+      "name": "Banca Mediolanum | Ufficio dei Consulenti Finanziari",
+      "address": "P.zza Raffaele de Ferrari, 2, 16123 Genova GE, Italy",
+      "score": 35
+    },
+    "timestamp": "2026-03-29T23:18:56.069Z"
+  }
+]

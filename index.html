@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foto → Luogo · v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ──────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">◎</span>
+        <span class="logo-name">Foto<em>→</em>Luogo</span>
+        <span class="badge">v3</span>
+      </div>
+      <p class="tagline">OCR · Landmark · Places · Mappa</p>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ════════════════════════════════════════════════
+         COLONNA SINISTRA: Upload + Anteprima + Controlli
+    ════════════════════════════════════════════════ -->
+    <aside class="col-left">
+
+      <!-- Upload -->
+      <section class="card" id="card-upload">
+        <div class="card-label">01 — Carica foto</div>
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept="image/*" />
+          <div class="dz-icon">⬡</div>
+          <p class="dz-title">Trascina qui o <strong>scegli file</strong></p>
+          <p class="dz-formats">JPG · PNG · WEBP · BMP · max 20 MB</p>
+        </div>
+      </section>
+
+      <!-- Preview (nascosta finché non c'è immagine) -->
+      <section class="card hidden" id="card-preview">
+        <div class="card-label">Anteprima</div>
+        <div class="preview-wrap">
+          <img id="preview-img" src="" alt="Foto caricata" />
+          <div class="preview-meta" id="preview-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-analyze">▶ Analizza</button>
+          <button class="btn btn-ghost"   id="btn-reset">Nuova foto</button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ════════════════════════════════════════════════
+         COLONNA DESTRA: Pipeline + Risultati
+    ════════════════════════════════════════════════ -->
+    <div class="col-right">
+
+      <!-- ── Pipeline status ── -->
+      <section class="card" id="card-pipeline">
+        <div class="card-label">Pipeline di analisi</div>
+        <ol class="pipeline" id="pipeline">
+          <li class="pstep" id="ps-preanalysis">
+            <div class="dot"></div>
+            <div class="pstep-body">
+              <span class="pstep-name">Pre-analisi locale</span>
+              <span class="pstep-msg">In attesa</span>
+            </div>
+          </li>
+          <li class="pstep" id="ps-ocr">
+            <div class="dot"></div>
+            <div class="pstep-body">
+              <span class="pstep-name">Cloud Vision OCR</span>
+              <span class="pstep-msg">In attesa</span>
+            </div>
+          </li>
+          <li class="pstep" id="ps-landmark">
+            <div class="dot"></div>
+            <div class="pstep-body">
+              <span class="pstep-name">Landmark Detection</span>
+              <span class="pstep-msg">In attesa</span>
+            </div>
+          </li>
+          <li class="pstep" id="ps-places">
+            <div class="dot"></div>
+            <div class="pstep-body">
+              <span class="pstep-name">Places Text Search</span>
+              <span class="pstep-msg">In attesa</span>
+            </div>
+          </li>
+          <li class="pstep" id="ps-ranking">
+            <div class="dot"></div>
+            <div class="pstep-body">
+              <span class="pstep-name">Ranking finale</span>
+              <span class="pstep-msg">In attesa</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ── Testi estratti ── -->
+      <section class="card hidden" id="card-texts">
+        <div class="card-label">Testo estratto</div>
+        <div class="two-col">
+          <div>
+            <p class="mini-label">Grezzo (OCR)</p>
+            <div class="textbox" id="text-raw"></div>
+          </div>
+          <div>
+            <p class="mini-label">Pulito</p>
+            <div class="textbox textbox-clean" id="text-clean"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Landmark trovati ── -->
+      <section class="card hidden" id="card-landmarks">
+        <div class="card-label">Landmark rilevati</div>
+        <ul class="landmark-list" id="landmark-list"></ul>
+      </section>
+
+      <!-- ── Query candidate ── -->
+      <section class="card hidden" id="card-queries">
+        <div class="card-label">Query candidate generate</div>
+        <div class="query-chips" id="query-chips"></div>
+      </section>
+
+      <!-- ── Risultati principali ── -->
+      <section class="card hidden" id="card-results">
+        <div class="card-label">Top candidati</div>
+        <div class="candidates" id="candidates-list"></div>
+      </section>
+
+      <!-- ── Score affidabilità ── -->
+      <section class="card hidden" id="card-score">
+        <div class="card-label">Score affidabilità</div>
+        <div class="score-row" id="score-row"></div>
+      </section>
+
+      <!-- ── Mappa ── -->
+      <section class="card hidden" id="card-map">
+        <div class="card-label">Mappa</div>
+        <div id="map-container"></div>
+        <div class="map-btns" id="map-btns"></div>
+      </section>
+
+      <!-- ── Nessun risultato ── -->
+      <section class="card hidden" id="card-noresult">
+        <div class="no-result-box">
+          <div class="no-result-icon">○</div>
+          <p class="no-result-title" id="no-result-title">Nessun risultato affidabile</p>
+          <p class="no-result-desc" id="no-result-desc"></p>
+        </div>
+      </section>
+
+      <!-- ── Feedback utente ── -->
+      <section class="card hidden" id="card-feedback">
+        <div class="card-label">Questo risultato è corretto?</div>
+        <div class="feedback-btns">
+          <button class="fbtn fbtn-yes"   data-verdict="correct">✓ Sì</button>
+          <button class="fbtn fbtn-close" data-verdict="almost">◐ Quasi</button>
+          <button class="fbtn fbtn-no"    data-verdict="wrong">✗ No</button>
+          <button class="fbtn fbtn-idk"   data-verdict="unknown">? Non so</button>
+        </div>
+        <div class="correction-area hidden" id="correction-area">
+          <p class="mini-label" style="margin-bottom:8px">Inserisci il luogo corretto:</p>
+          <input type="text" id="correction-input" class="text-input" placeholder="Es: Colosseo, Roma" />
+          <button class="btn btn-primary" id="btn-save-correction" style="margin-top:10px;width:100%">
+            Salva correzione
+          </button>
+          <div id="correction-candidates" class="correction-candidates hidden"></div>
+        </div>
+        <div class="feedback-saved hidden" id="feedback-saved">
+          ✓ Feedback salvato. Grazie!
+        </div>
+      </section>
+
+    </div><!-- /col-right -->
+  </main>
+
+  <footer class="site-footer">
+    <p>Dati elaborati tramite Google Cloud Vision · Places API · Nessun dato archiviato senza consenso</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
